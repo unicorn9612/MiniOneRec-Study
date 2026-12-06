@@ -1,0 +1,5 @@
+﻿split,interaction_rows_checked,passed_rows,failed_rows,distinct_target_items,distinct_history_items,distinct_union_items,source
+train,36259,36259,0,3636,3585,3647,Day 6 coverage + Day 7 local validation
+valid,4532,4532,0,,,,Day 7 local validation
+test,4533,4533,0,,,,Day 7 local validation
+total,45324,45324,0,,,,Sum of Day 7 split row counts

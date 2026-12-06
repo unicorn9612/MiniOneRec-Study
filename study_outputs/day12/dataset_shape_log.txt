@@ -1,0 +1,55 @@
+
+SidSFTDataset
+{
+  "samples": 36259,
+  "min_length": 85,
+  "max_length": 130,
+  "mean_length": 98.84994070437685,
+  "total_tokens": 3584200,
+  "supervised_tokens": 181295,
+  "supervised_ratio": 0.05058171977010212,
+  "samples_at_length_limit": 0
+}
+Full dataset validation: PASS
+
+SidItemFeatDataset
+{
+  "samples": 7316,
+  "min_length": 60,
+  "max_length": 141,
+  "mean_length": 85.87643521049753,
+  "total_tokens": 628272,
+  "supervised_tokens": 125876,
+  "supervised_ratio": 0.20035271347441871,
+  "samples_at_length_limit": 0
+}
+Full dataset validation: PASS
+
+FusionSeqRecDataset
+{
+  "samples": 36259,
+  "min_length": 89,
+  "max_length": 205,
+  "mean_length": 127.60004412697538,
+  "total_tokens": 4626650,
+  "supervised_tokens": 1078709,
+  "supervised_ratio": 0.23315120011239235,
+  "samples_at_length_limit": 0
+}
+Full dataset validation: PASS
+
+Alignment tasks: {'sid2title': 3670, 'title2sid': 3646}
+SID length distribution: {3: 3686}
+
+Total training samples: 79834
+HF Dataset columns: ['input_ids', 'attention_mask', 'labels']
+
+Batch validation
+input_ids: (4, 104), torch.int64
+attention_mask: (4, 104), torch.int64
+labels: (4, 104), torch.int64
+Padding tokens: 65
+Supervised tokens: 54
+Dynamic padding validation: PASS
+
+DAY12 full validation: PASS

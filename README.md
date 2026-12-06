@@ -1,390 +1,164 @@
-<div align="center">
+# MiniOneRec-Study｜基于 Semantic ID 的生成式推荐系统复现
 
+## 1. 项目简介
 
-<img src="./assets/logo.png" width="500em" ></img> 
+本项目基于开源生成式推荐框架 MiniOneRec，围绕商品语义离散化、Semantic ID 质量分析、大语言模型词表扩展及多任务 SFT 数据管道开展复现与实验分析。
 
-**An Open-Source Framework for
-Scaling Generative Recommendation**
+使用 Amazon Industrial and Scientific 数据集，完成从商品文本表征、残差量化机制验证到 LLM 训练样本构建的工程流程。
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
-![License](https://img.shields.io/badge/License-Apache--2.0-green.svg)
-<a href="https://arxiv.org/abs/2510.24431"><img src="https://img.shields.io/static/v1?label=arXiv&message=Paper&color=red"></a>
+**技术栈：** Python、PyTorch、Transformers、Hugging Face Datasets、RQ-VAE、Pandas、NumPy、Matplotlib、Linux、CUDA。
 
-<a href="https://arxiv.org/abs/2510.24431">📄 Technical Report</a> | <a href="https://huggingface.co/kkknight/MiniOneRec">🤗 Huggingface</a> | <a href="https://modelscope.cn/models/k925238839/MiniOneRec">🤖  Modelscope</a>
-</div>
+## 2. 技术路线
 
-**MiniOneRec** is the first fully open-source **generative recommendation** framework, which provides an end-to-end workflow spanning **SID construction**, **supervised fine-tuning (SFT)**, and recommendation-oriented **reinforcement learning (RL)**. 
-
----
-
-## 📢 Announcement
-
-- 2026-05-13 — We have introduced the new TS-Rec codebase, following the method proposed in [Fine-grained Semantics Integration for Large Language Model-based Recommendation](https://arxiv.org/pdf/2602.22632). We sincerely thank the contributors for their valuable efforts and support in making this update available.
-
-- 2026-01-04 — Regarding the potential discrepancies between the reproduced results based on the Instruct model and our reported metrics, please check whether the CC metric in the evaluation log is non-zero (refer to calc.py). If it is non-zero, it indicates that the model is still generating a large number of invalid items, and constrained decoding has not been successful. We suspect this issue may be related to the versions of dependencies such as the transformer library, and we are still investigating the cause to provide a universal solution. In the meantime, you may switch the Instruct model to a base model, such as Qwen2.5-base, to avoid this problem.
-
-- 2025-12-04 — We update new scripts to support processing the Amazon23 dataset.
-
-- 2025-12-01 — We fix a bug in data.py that could cause the SID–item alignment task to see the answers in advance. This was because we had previously attempted to use partial trajectories to guide the full SID–item generation and does not affect the model performance.
-
-- 2025-11-20 — The SID construction method in **RQ-Kmeans+** has been updated (first proposed in **GPR** and this is the first open-source reproduction).
-
-- 2025-11-19 — We implemented a multi-GPU parallel text-to-embedding method based on Accelerate, which is significantly more efficient than the original version: rq/text2emb/amazon_text2emb.py
-
-- 2025-11-19 — The SID construction method in **constrained-RQ-Kmeans** has been updated.
-
-- 2025-11-07 — Thank you for submitting issues! Based on your feedback, we have released a new implementation. If you encounter any problems while running the code, please update to and consult the **latest version** first.
-  
-- 2025-11-07 — You can now choose to freeze the LLM parameters during the SFT stage and train only the embeddings for the newly added SID vocabulary.
-
-- 2025-10-31 — You can now directly download the implementation **checkpoints** of our MiniOnRec model.
-
-- 2025-10-31 — The SID construction method in **RQ-Kmeans** has been updated.
-
----
-
-## 🛠️ Key Techniques 
-<div align="center">
-<img src="./assets/minionerec_framework.png" width=100% ></img> 
-</div>
-
-- **SID Construction: MiniOneRec begins by transforming every product into a compact, semantically meaningful token.** It concatenates an item’s title and description, feeds this sentence through a frozen text encoder, and then quantises the resulting embedding with a three-level RQ-VAE.
-
-- **SFT: With all items rewritten as SIDs, the model is first trained in a supervised fashion.** It views the chronologically ordered user history as a token sequence and learns, via next-token prediction, to generate the SID of the next product the user is likely to consume. Crucially, this stage is co-trained with a set of language-alignment objectives that map back and forth between natural language and SID space, allowing the recommender to inherit the world knowledge embedded in large language models while grounding that knowledge in discrete item codes.
-
-- **Recommendation-Oriented RL: After SFT, MiniOneRec is further polished with a recommendation-oriented RL phase based on GRPO.** Multiple candidate recommendations are generated for each prompt, their rewards are normalised within the group to stabilise gradients, and a KL penalty keeps the updated policy close to its reference. Because the action space is a closed list of item SIDs, the system switches to constrained beam search, which guarantees that every beam is unique and valid, greatly improving sampling efficiency and diversity. The reward signal itself blends a binary correctness term with a rank-aware component that penalises high-probability yet incorrect items more heavily, and can be augmented with collaborative-filtering scores. Together, this pipeline enables MiniOneRec to couple dense linguistic knowledge, achieving a high-performance, lightweight generative recommendation system.
-
----
-
-## 📊 Evaluation
-
-<div align="center">
-<img src="./assets/minionerec_main_result.png" width=100% ></img> 
-</div>
-
----
-
-## 🗂️ Repository Overview
-
-| File / Directory          | Description                                                                                                   |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `sft.sh`                  | Shell script to start the Supervised Fine-Tuning (SFT) stage                                           |
-| `sft.py`                  | Python implementation of the SFT training loop                                                            |
-| `sft_gpr.py`              | GPR-inspired SFT with Value-Aware Fine-Tuning (VAFT): implements weighted loss based on simulated item value                            |
-| `rl.sh`                   | Shell script to start the Reinforcement Learning (RL) stage                             |
-| `rl.py`                   | Python implementation of the RL training loop                                              |
-| `rl_gpr.py`               | GPR-inspired RL with Hierarchy Enhanced Policy Optimization (HEPO)                                                 |
-| `minionerec_trainer.py`   | MiniOneRec trainer — GRPO-based trainer specialized for generative recommendation                              |
-| `configs/`                | YAML configuration files                                            |
-| `evaluate.sh`     | One-click offline Top-K evaluation script                                                        |
-| `evaluate.py`     | Evaluation utilities for computing HR@K and NDCG@K.                                                           |
-| `LogitProcessor.py`                | Logit processor for constrained decoding (Python implementation)                                         |
-| `data.py`                | Data pipeline for SFT and RL training                          |
-| `convert_dataset.py`                | Converts an RQ-trained dataset to the SFT-then-RL format                                            |
-| `convert_dataset_gpr.py`           | GPR-inspired dataset converter: injects simulated heterogeneous tokens (U/E/I/O) to emulate unified input representation                                         |
-| `data/amazon18_data_process.sh`                |    Shell script to filter and preprocess Amazon18 data into an RQ-ready format                                      |
-| `data/amazon18_data_process.py`                |   Python implementation of the Amazon18 data preprocessing pipeline                                        |
-| `data/amazon18_data_process_gpr.py`            |   GPR-inspired Amazon18 preprocessing: extracts heterogeneous features for unified input representation                         |
-| `data/amazon23_data_process.sh`                |    Shell script to filter and preprocess Amazon23 data into an RQ-ready format                                      |
-| `data/amazon23_data_process.py`                |   Python implementation of the Amazon23 data preprocessing pipeline                                        |
-| `rq/text2emb/amazon_text2emb.sh`                |   Shell script to generate item embeddings (title + description) via emb_model for the Amazon dataset                                   |
-| `rq/text2emb/amazon_text2emb.py`                |   Python implementation of the above embedding generation                                         |
-| `rq/text2emb/amazon_text2emb_gpr.py`           |   GPR-inspired text-to-embedding                                 |
-| `rq/generate_indices.py`                |   Generates the SID file after training an RQ-VAE model                                       |
-| `rq/rqvae.sh`                |   Shell script to train RQ-VAE on Amazon item embeddings                        |
-| `rq/rqvae.py`                |   Python implementation of RQ-VAE training                                            |
-| `rq/rqkmeans_faiss.py`                |   Python implementation of RQ-Kmeans training based on faiss                                          |
-| `rq/rqkmeans_constrained.py`                |   Python implementation of Constrained RQ-Kmeans                         |
-| `rq/rqkmeans_constrained.sh`                |   Shell script to train constrained RQ-Kmeans constrained on Amazon item embeddings                        |
-| `rq/rqkmeans_plus.py`                |   Python implementation of RQ-Kmeans+                        |
-| `rq/rqkmeans_plus.sh`                |   Shell script to train RQ-Kmeans+ constrained on Amazon item embeddings                        |
-| `rq/generate_indices_plus.py`                |   Generates the SID file after training an RQ-Kmeans+ model                                       |
-| `rq/generate_indices_plus.sh`                |   Shell script to generate the SID file after training an RQ-Kmeans+ model                                       |
-| `requirements.txt`        | List of Python dependencies                                                                                |
-
----
-
-## 🚀 Quickstart
-
-Use the pre-trained Industrial/Office SIDs we provide for a quick start!
-Reproduction can be achieved with just 4–8 A100/H100 GPUs.
-
-### 1. Create an isolated Python environment
-
-```bash
-conda create -n MiniOneRec python=3.11 -y
-conda activate MiniOneRec
+```mermaid
+flowchart TD
+    A[商品文本] --> B[商品 Embedding]
+    B --> C[RQ-VAE 残差量化]
+    C --> D[Semantic ID]
+    D --> E[SID 质量与数据对齐检查]
+    E --> F[Qwen2.5 Base 词表扩展]
+    F --> G[多任务 Dataset 构建]
+    G --> H[Label Masking 与动态 Padding]
+    H --> I[SFT 训练与推荐评估：待完成]
 ```
 
-### 2. Install required packages
+当前实验使用上游项目提供的预置商品向量和 SID，已完成 RQ-VAE 前向验证，尚未重新训练 RQ-VAE。
 
-```bash
-pip install -r requirements.txt
+## 3. 商品表征与 SID 质量分析
+
+对商品 Embedding、完整 SID 碰撞、分层编码分布及用户交互数据开展系统审计。
+
+| 实验指标 | 实验结果 |
+|---|---:|
+| 商品数量 | 3,686 |
+| Embedding 维度 | 2,560 |
+| 异常向量数量 | 0 |
+| 商品 SID 覆盖率 | 100% |
+| 唯一完整 SID | 3,670 |
+| 完整 SID 碰撞率 | 0.4341% |
+| SID 冲突组 | 15 |
+| 全量交互对齐检查 | 45,324 条 |
+| 交互对齐异常 | 0 |
+
+使用 32 件真实商品开展 RQ-VAE 前向验证，检查三级残差量化、重建张量形状及两条取码路径的一致性。
+
+![SID质量分析](study_outputs/day07/week01/sid_quality_summary.png)
+
+完整 SID 碰撞率定义为 1 − 唯一完整 SID 数 / 有效 SID 商品数。
+
+结果表明，编码覆盖率与编码唯一性需要分别评价。各量化层实际码本容量尚待核实，因此暂不报告正式的码本利用率。
+
+## 4. 大语言模型词表扩展
+
+基于 Qwen2.5-0.5B Base，在 RTX 4090 环境完成真实模型加载及 SID Token 扩展。
+
+| 指标 | 扩展前 | 扩展后 |
+|---|---:|---:|
+| Tokenizer 词表大小 | 151,665 | 152,225 |
+| Embedding 矩阵形状 | [151936, 896] | [152225, 896] |
+| 模型参数量 | 494,032,768 | 494,291,712 |
+
+- 新增560个 SID Token。
+- 全部560个 SID Token 编解码验证通过。
+- 全部3,686件商品完整 SID 编解码验证通过。
+- 输入 Embedding、输出词表矩阵及 Token ID 范围检查通过。
+
+模型原有 Embedding 矩阵包含271个额外词表位置，因此新增560个 Token 实际增加289行 Embedding，模型参数量增加258,944。
+
+## 5. 多任务 SFT 数据管道
+
+```mermaid
+flowchart TD
+    A[用户历史 SID] -->|SidSFTDataset| B[目标商品 SID]
+    A -->|FusionSeqRecDataset| C[目标商品标题]
+    B <-->|SidItemFeatDataset| C
 ```
 
-### 3. SFT
+三种 Dataset 分别提供序列行为学习、商品语义对齐以及行为与内容融合的监督信号。
 
-```bash
-bash sft.sh
-```
+| 训练任务 | 样本数量 | 平均长度 | 有效监督Token |
+|---|---:|---:|---:|
+| 序列推荐 | 36,259 | 98.85 | 181,295 |
+| 商品语义对齐 | 7,316 | 85.88 | 125,876 |
+| 融合推荐 | 36,259 | 127.60 | 1,078,709 |
+| 合计 | 79,834 | — | 1,385,880 |
 
-### 4. Recommendation-Oriented RL
+完成全部训练样本的字段对齐、Token ID 范围、监督标签和真实目标一致性检查。
 
-```bash
-bash rl.sh
-```
+使用 ConcatDataset、Hugging Face Dataset 及 Data Collator 完成多任务数据合并、随机打乱和动态 Padding 验证。
 
-### 5. Run the evaluation bash
+![真实Label Masking](study_outputs/day12/label_masking_visualization.png)
 
-```bash
-bash evaluate.sh
-```
+实际 Batch 张量形状为 [4,104]，Padding 与 Prompt 位置的 labels 均为 -100，目标回答及有效 EOS 保留监督标签。
 
----
+### 实验发现
 
-## 📜 Full Pipeline Walk-through
+融合推荐任务约占45.4%的训练样本，但提供了77.8%的有效监督 Token。样本数量比例与有效监督比例存在明显差异，为后续多任务消融实验及任务权重设计提供依据。
 
-### 0. Prerequisites
-- GPUs: <e.g., 4–8 × A100/H100 80 GB or comparable>
-- Python: 3.11
+## 6. 工程问题与优化
 
-### 1. Environment Setup
-- **1.1 Clone the repo**
-```
-git clone https://github.com/AkaliKong/MiniOneRec.git
-cd MiniOneRec
-```
-- **1.2 Create and activate a conda env**
-```
-conda create -n MiniOneRec python=3.11 -y
-conda activate MiniOneRec
-```
-- **1.3 Install dependencies**
-```
-pip install -r requirements.txt
-```
+- 完成 RunPod GPU 实例迁移及持久化存储恢复验证。
+- 解决 Hugging Face 高速下载配置与缺失依赖问题。
+- 完成真实 GPU 张量计算及 BF16 支持验证。
+- 通过14项上游 Dataset 单元测试。
+- 优化全量样本验证脚本，将 Tokenizer 词表大小获取移出循环，避免逐 Token 重复调用。
 
-### 2. Data Preparation
+优化前，全量验证运行超过20分钟仍未完成；优化后，三个 Dataset 的逐样本验证循环合计约4秒。由于优化前运行未完成，不报告精确加速倍数。
 
-- **2.1 Download the raw dataset (Optional)**  
-  Get it from the official page:
-  [Amazon Reviews 2023](https://amazon-reviews-2023.github.io/), 
-  [Amazon Reviews 2018](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon_v2/), 
-  [Amazon Reviews 2014](https://cseweb.ucsd.edu/~jmcauley/datasets/amazon/links.html).
-  Note: The Industrial and Office datasets are included in Amazon 2018; the Amazon 2014 and 2023 versions require slight modifications to our data/amazon18_data_process.py.
-- **2.2 Filter and preprocess**
-```
-bash data/amazon18_data_process.sh \
-     --dataset  your_dataset_type \ # e.g. Industrial
-     --user_k 5 \
-     --item_k 5 \
-     --st_year 2017 \
-     --st_month 10 \
-     --ed_year 2018 \
-     --ed_month 11 \
-     --output_path ./data/Amazon18
-```
-- **2.3 Encode item text to embeddings**
-```
-bash rq/amazon_text2emb.sh \
-     --dataset your_dataset_type \ # e.g., Industrial 
-     --root your_processed_dataset_path \
-     --plm_name qwen \
-     --plm_checkpoint your_emb_model_path
-```
+## 7. 实验环境
 
-### 3. SID Construction
+| 环境 | 配置 |
+|---|---|
+| GPU | NVIDIA RTX 4090 24GB |
+| Python | 3.10.22 |
+| PyTorch | 2.6.0+cu124 |
+| Transformers | 4.57.1 |
+| Accelerate | 1.10.1 |
+| Datasets | 4.2.0 |
+| Matplotlib | 3.10.9 |
 
-Choose one of 3.1.1 through 3.1.6.
+完整环境记录见 study_outputs/day10/package_versions.txt。
 
-- **3.1.1 Train RQ-VAE on the embeddings**
-```
-bash rq/rqvae.sh \
-      --data_path xxx/data/Industrial_and_Scientific/Industrial_and_Scientific.emb-qwen-td.npy \
-      --ckpt_dir ./output/Industrial_and_Scientific \
-      --lr 1e-3 \
-      --epochs 10000 \
-      --batch_size 20480
-```
+## 8. 个人实验脚本
 
-- **3.1.2 Train RQ-Kmeans on the embeddings**
+个人复现、分析与验证代码集中在 study_outputs/scripts/。
 
-```
-conda install faiss-gpu
-python rqkmeans_faiss.py --dataset Industrial_and_Scientific # The RQ-Kmeans method based on semantic embeddings has a relatively high collision rate.
-```
+| 脚本 | 功能 |
+|---|---|
+| audit_amazon_data.py | Amazon数据审计 |
+| audit_embedding.py | 商品向量分析 |
+| check_rqvae_shapes.py | RQ-VAE前向与张量形状验证 |
+| analyze_sid.py | SID质量分析 |
+| validate_sid_alignment.py | 商品与SID数据对齐 |
+| check_sid_dataset_behavior.py | Dataset行为验证 |
+| day11_tokenizer_audit.py | LLM词表扩展及Embedding验证 |
+| day12_dataset_preview.py | 真实训练样本检查 |
+| day12_dataset_audit.py | 全量样本与Batch验证 |
 
-- **3.1.3 Train constrained RQ-Kmeans on the embeddings**
-For conflicting items, we add an extra layer to perform deduplication; meanwhile, we use a balanced constraint to ensure that the SIDs are evenly distributed.
-```
-pip install k_means_constrained
-pip install polars
-bash rqkmeans_constrained.sh
-```
+详细实验日志、统计表、可视化图表及复现说明保存在 study_outputs/day01 至 day12。
 
-- **3.1.4 Train RQ-Kmeans+ on the embeddings**
-```
-pip install k_means_constrained
-pip install polars
-bash rqkmeans_constrained.sh
-bash rqkmeans_plus.sh
-```
+DAY11、DAY12 脚本目前采用 RunPod 路径配置，运行前需准备对应数据、模型缓存及扩展后的 Tokenizer，并根据实际环境调整路径。
 
-- **3.1.5 Generate FLASH-based SimHash SIDs (CPU, no tokenizer training)**
+## 9. 当前进度与后续工作
 
-```bash
-python rq/generate_indices_flash.py --embeddings data/Office/Office.emb-qwen-td.npy --item-meta data/Office/Office.item.json --output-dir data/Office --dataset Office
-```
+- [x] Amazon 数据审计与商品 Embedding 分析
+- [x] RQ-VAE 前向验证及残差量化分析
+- [x] 预置 SID 质量与碰撞分析
+- [x] 全量交互数据对齐验证
+- [x] 云端 GPU 环境与依赖验证
+- [x] Qwen2.5 Base 词表扩展
+- [x] 多任务 SFT 数据管道验证
+- [ ] 单卡 SFT Pilot
+- [ ] 约束解码与 HR@K、NDCG@K 评估
+- [ ] 不同 SID 构建策略对照
+- [ ] 多任务消融实验与 SASRec 基线比较
 
-This implements the SID construction stage of [FLASH](https://arxiv.org/abs/2610.07402).
-The default output contains three semantic tokens and one collision-resolution
-token, directly producing `Office.index.json`. Use an explicit `--item-ids` JSON
-list if embedding rows do not correspond to contiguous item IDs starting at zero.
-See [the tokenizer guide](rq/FLASH_SID.md) for raw 32-position codes, saved projections,
-collision metrics and catalog-update limitations. FLASH's parallel recommender and
-semantic-alignment training are not included.
+目前已完成模型适配与训练数据准备，尚未进行正式 SFT 训练，不报告未经验证的推荐效果指标。
 
-- **3.1.6 Optional PRQ-KMeans and RQ-OPQ builders**
+## 10. 项目来源
 
-The CPU builders in [`sid_generation/`](sid_generation/README.md) accept item
-embeddings and directly export MiniOneRec indexes, saved quantizers, item
-mappings and collision statistics. PRQ-KMeans uses sequential projection
-residuals; RQ-OPQ combines an RQ prefix with ordered OPQ subcodes. See the linked
-English guide for installation, commands, collision handling and validation
-limits. A collision suffix can increase SID length; this branch preserves the
-complete SID in the auxiliary dataset tasks.
+上游项目：https://github.com/AkaliKong/MiniOneRec
 
-- **3.2 Generate indices(only RQ-VAE & RQ-Kmeans+ needed)**
-```
-python rq/generate_indices.py
-# or
-bash rq/generate_indices_plus.sh
-```
+固定版本：0cbd94de9ea58c59a6b05d4d1dbda7edf8d5b3b1
 
-- **3.3 Convert dataset format**
-```
-python convert_dataset.py \
-     --dataset_name Industrial_and_Scientific \
-     --data_dir /path/to/Industrial_and_Scientific \
-     --output_dir /path/to/ourput_dir \
-
-```
-
-### 4. SFT
-
-```
-bash sft.sh \
-     --base_model your_model_path \
-     --output_dir your_ourput_dir \
-     --sid_index_path your_.index.json_path \
-     --item_meta_path your_.item.json_path
-```
-
-### 5. Recommendation-Oriented RL
-> (Optional) For production-scale datasets, considering the cost of reinforcement learning and diminishing marginal returns, you can perform the RL stage using only a relatively small subset on the order of tens of thousands of samples.
-```
-bash rl.sh \
-     --model_path your_model_path \
-     --output_dir output_dir \
-```
-
-### 6. Offline Evaluation
-
-```
-bash evaluate.sh \
-     --exp_name your_model_path 
-```
-
----
-
-## 🤖 Supported LLM Providers
-
-MiniOneRec supports multiple LLM providers for text enrichment tasks (e.g., user preference and item characteristic extraction). Configure the provider in your `api_info` dictionary:
-
-| Provider | `provider` value | Default Base URL | Example Models |
-|----------|-----------------|------------------|----------------|
-| OpenAI | `"openai"` | — | `text-davinci-003` |
-| DeepSeek | `"deepseek"` | `https://api.deepseek.com` | `deepseek-chat` |
-| [MiniMax](https://www.minimaxi.com) | `"minimax"` | `https://api.minimax.io/v1` | `MiniMax-M2.7`, `MiniMax-M2.5` |
-
-**Example — using MiniMax:**
-
-```python
-api_info = {
-    "provider": "minimax",
-    "api_key_list": ["your-minimax-api-key"],
-    "base_url": "https://api.minimax.io/v1",  # optional, this is the default
-}
-get_res_batch("MiniMax-M2.7", prompt_list, max_tokens=512, api_info=api_info)
-```
-
----
-
-## 📝 Upcoming Features
-
-We are actively extending MiniOneRec’s capabilities. The following enhancements are already on our roadmap:
-* ⏱️ **More SID Construction Algorithms**: forthcoming support for R-VQ, RQ-Kmeans, and RQ-VAE-v2 (PLUM).
-* ⚙️ **MiniOneRec-Think**: a module that seamlessly integrates dialogue, reasoning, and personalized recommendation, providing an all-in-one solution for complex interactive scenarios.
-* 🔍 **Broader Dataset Support**: additional popular public datasets, including Yelp, to further validate the generality of our algorithms.
-
----
-
-## 🏫 Institutions  <!-- omit in toc -->
-
-This project is developed by the following institutions:
-
-- <img src="assets/lds.png" width="28px"> [LDS](https://data-science.ustc.edu.cn/_upload/tpl/15/04/5380/template5380/index.html)
-- <img src="assets/alphalab.jpg" width="28px"> [AlphaLab](https://alphalab-ustc.github.io/index.html)
-- <img src="assets/next.jpg" width="28px"> [NExT](https://www.nextcenter.org/)
- 
----
-
-## 🧩 Contributing
-
-We welcome and appreciate all contributions! If you have ideas to improve MiniOneRec, please feel free to submit a pull request (PR).
-
----
-## 🙏 Acknowledgements
-
-This repository reuses or adapts portions of code from the following open-source projects. We gratefully acknowledge their authors and contributors:
-
-- [ReRe](https://github.com/sober-clever/ReRe)
-- [LC-Rec](https://github.com/zhengbw0324/LC-Rec)
-
----
-
-## 🔖 Citation <!-- omit in toc -->
-
-If you find our code/paper/model helpful, please consider citing our papers 📝 and staring us ⭐️！
-
-```bib
-@misc{MiniOneRec,
-      title={MiniOneRec: An Open-Source Framework for Scaling Generative Recommendation}, 
-      author={Xiaoyu Kong and Leheng Sheng and Junfei Tan and Yuxin Chen and Jiancan Wu and An Zhang and Xiang Wang and Xiangnan He},
-      year={2025},
-      eprint={2510.24431},
-      archivePrefix={arXiv},
-      primaryClass={cs.IR},
-}
-
-@article{ReRe,
-      title={Reinforced Preference Optimization for Recommendation}, 
-      author={Junfei Tan and Yuxin Chen and An Zhang and Junguang Jiang and Bin Liu and Ziru Xu and Han Zhu and Jian Xu and Bo Zheng and Xiang Wang},
-      journal={arXiv preprint arXiv:2510.12211},
-      year={2025},
-}
-
-@inproceedings{RecZero,
-      title={Think before Recommendation: Autonomous Reasoning-enhanced Recommender}, 
-      author={Xiaoyu Kong and Junguang Jiang and Bin Liu and Ziru Xu and Han Zhu and Jian Xu and Bo Zheng and Jiancan Wu and Xiang Wang},
-      year={2025},
-      booktitle={NeurIPS},
-}
-
-```
-
----
-
-<div align="center">
-We welcome contributions from the community! 🤝
-</div>
+本仓库为个人学习、工程复现及实验分析项目。原始模型与训练框架来自上游项目，个人贡献主要为数据审计、实验验证脚本、工程问题排查及实验结果分析。保留并遵循上游项目许可证。

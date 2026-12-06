@@ -2,3 +2,36 @@ __pycache__/
 *.py[cod]
 /.venv-sid/
 /outputs/sid/
+# Python and Jupyter cache
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Model weights and cache
+checkpoints/
+hf_cache/
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# Local environment and credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Archives and temporary files
+*.zip
+*.tar.gz
+.vscode/
+.idea/
+# Raw experiment logs
+study_outputs/**/*.log
+
+# Detailed data records
+study_outputs/day06/sid_collision_groups.csv
+study_outputs/day07/sid_alignment_issues.csv
+
+# Internal resume materials
+study_outputs/day07/week01/resume_materials.md
