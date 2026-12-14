@@ -1,0 +1,3 @@
+method,total_items,embedding_dim,num_levels,codebook_size,coverage,valid_sid_ratio,unique_raw_sid,duplicate_groups,duplicate_excess,affected_items,affected_item_ratio,max_group_size,raw_collision_rate,final_collision_rate,mean_sid_length,level1_utilization,level2_utilization,level3_utilization,initial_mse,reconstruction_mse,unique_final_sid
+FAISS_RQ,3686,2560,3,256,1.0,1.0,2919,455,767,1222,0.3315246880086815,22,0.20808464460119372,0.20808464460119372,3.0,1.0,1.0,1.0,3.326167775041492,0.23422031306791544,2919
+Constrained_RQ,3686,2560,3,256,1.0,1.0,3314,253,372,625,0.1695604991861096,10,0.10092240911557243,0.0,3.1695604991861095,1.0,1.0,1.0,3.326167775041492,0.22734292333003936,3686

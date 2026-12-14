@@ -1,0 +1,4 @@
+total_items,unique_sid,duplicate_excess,collision_rate,collision_groups,affected_items,affected_rate,max_group_size,stage,coverage_rate,valid_rate,mean_sid_length,reconstruction_mse
+3686,3188,498,0.13510580575149214,310,808,0.21920781334780248,20,raw,1.0,1.0,3.0,0.26060348749160767
+3686,3659,27,0.007325013564839935,27,54,0.01465002712967987,2,reassigned,1.0,1.0,3.0,0.2900436520576477
+3686,3686,0,0.0,0,0,0.0,1,final,1.0,1.0,3.01465002712968,0.2900436520576477

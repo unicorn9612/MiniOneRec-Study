@@ -1,0 +1,26 @@
+{
+  "training_items": 2048,
+  "batches_per_epoch": 4,
+  "experiments": {
+    "Pilot": {
+      "file": "rqvae_train.log",
+      "epochs": 5,
+      "eval_step": 1
+    },
+    "Exp_A": {
+      "file": "rqvae_exp_a.log",
+      "epochs": 100,
+      "eval_step": 5
+    },
+    "Exp_A2": {
+      "file": "rqvae_exp_a2.log",
+      "epochs": 1000,
+      "eval_step": 20
+    }
+  },
+  "training_records": 1105,
+  "evaluation_records": 75,
+  "missing_evaluations_preserved": true,
+  "collision_rates_recovered_from_item_counts": true,
+  "validation_passed": true
+}

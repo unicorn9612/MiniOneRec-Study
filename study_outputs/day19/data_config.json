@@ -1,0 +1,20 @@
+{
+  "dataset": "Industrial_and_Scientific",
+  "source_path": "D:\\Projects\\MiniOneRec\\data\\Amazon\\index\\Industrial_and_Scientific.emb-qwen-td.npy",
+  "source_sha256": "91a1c875e4b009f3a07b5febf00c2ef62a3813a55cfe873b825e18e32df1dd0b",
+  "source_dtype": "float16",
+  "total_items": 3686,
+  "embedding_dim": 2560,
+  "sampling_seed": 2024,
+  "sampling_method": "Uniform random sampling without replacement",
+  "smoke_items": 512,
+  "pilot_items": 2048,
+  "unseen_items": 1638,
+  "training_dtype": "float32",
+  "smoke_is_subset_of_pilot": true,
+  "item_ids_sorted": true,
+  "smoke_sha256": "36516ae651c926f32e9b5b9bf498256be470554434b109941a5b856b9e596701",
+  "pilot_sha256": "58c235d39d4e5e0eb97489d60d488afbc71714293dbc1bd421ccb7098e2ef046",
+  "train_item_ids_sha256": "06f13d57b71a120d64879d56337e0d292ba64a177cf20159667bb02938121339",
+  "validation_passed": true
+}

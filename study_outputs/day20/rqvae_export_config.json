@@ -1,0 +1,64 @@
+{
+  "checkpoint": "/workspace/checkpoints/day19_exp_a2/Dec-14-2026_09-11-06/best_collision_model.pth",
+  "checkpoint_sha256": "286779e761e5147e2978bbdf64cacfd474fd05ecc983d9bbec10c656130eb557",
+  "embedding_sha256": "91a1c875e4b009f3a07b5febf00c2ef62a3813a55cfe873b825e18e32df1dd0b",
+  "model_metadata": {
+    "epoch": 939,
+    "training_config": {
+      "lr": 0.001,
+      "epochs": 1000,
+      "batch_size": 512,
+      "num_workers": 0,
+      "eval_step": 20,
+      "learner": "AdamW",
+      "lr_scheduler_type": "constant",
+      "warmup_epochs": 1,
+      "data_path": "/workspace/data/day19/day19_train_subset.npy",
+      "weight_decay": 0.0,
+      "dropout_prob": 0.0,
+      "bn": false,
+      "loss_type": "mse",
+      "kmeans_init": true,
+      "kmeans_iters": 100,
+      "sk_epsilons": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sk_iters": 50,
+      "device": "cuda:0",
+      "num_emb_list": [
+        256,
+        256,
+        256
+      ],
+      "e_dim": 32,
+      "quant_loss_weight": 1.0,
+      "beta": 0.25,
+      "layers": [
+        2048,
+        1024,
+        512,
+        256,
+        128,
+        64
+      ],
+      "save_limit": 2,
+      "ckpt_dir": "/workspace/checkpoints/day19_exp_a2"
+    },
+    "best_collision_rate": 0.09326171875
+  },
+  "total_items": 3686,
+  "seen_items": 2048,
+  "unseen_items": 1638,
+  "batch_size": 64,
+  "device": "cuda:0",
+  "sinkhorn_epsilon": 0.003,
+  "sinkhorn_iterations": 50,
+  "max_rounds": 20,
+  "actual_rounds": 20,
+  "model_hash_before": "40eea9ef2bf2c944a222110a449145df87b08871bcf964cab6ec12c53e227a13",
+  "model_hash_after": "40eea9ef2bf2c944a222110a449145df87b08871bcf964cab6ec12c53e227a13",
+  "suffix_deduplication": true,
+  "validation_passed": true
+}

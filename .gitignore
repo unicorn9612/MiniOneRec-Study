@@ -35,3 +35,31 @@ study_outputs/day07/sid_alignment_issues.csv
 
 # Internal resume materials
 study_outputs/day07/week01/resume_materials.md
+
+# DAY13-21 temporary experiment files
+/study_outputs/day19_20_import/
+/study_outputs/**/scratch/
+/untitled.py
+
+# Numerical intermediate artifacts
+/study_outputs/**/*.npy
+/study_outputs/**/*.npz
+/study_outputs/**/*.faiss
+
+# Local study documents
+/study_outputs/**/*.docx
+/study_outputs/**/*.pdf
+
+# Generated training data and model caches
+/study_outputs/**/checkpoints/
+/study_outputs/**/hf_cache/
+/study_outputs/**/tokenizer/
+
+# Raw item metadata and interaction samples
+/study_outputs/day15/Industrial_and_Scientific_5_2016-10-2018-11.txt
+/study_outputs/day15/test_sample_8.csv
+/study_outputs/day16/test_sample_100.csv
+
+# Detailed prediction records
+/study_outputs/day15/predictions_8.json
+/study_outputs/day16/predictions_100.json

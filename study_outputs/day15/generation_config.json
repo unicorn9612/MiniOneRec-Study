@@ -1,0 +1,31 @@
+{
+  "model": "/workspace/checkpoints/day13_pilot/final_checkpoint",
+  "base_model": "Qwen2.5-0.5B",
+  "commit": "0cbd94de9ea58c59a6b05d4d1dbda7edf8d5b3b1",
+  "category": "Industrial_and_Scientific",
+  "batch_size": 1,
+  "num_beams": 10,
+  "num_return_sequences": 10,
+  "max_new_tokens": 32,
+  "length_penalty": 0.0,
+  "K": 0,
+  "seed": 42,
+  "do_sample": false,
+  "test_sample_sizes": [
+    8,
+    100
+  ],
+  "prefix_index": 3,
+  "response_token_ids": [
+    14374,
+    5949,
+    510
+  ],
+  "eos_token_id": 151643,
+  "tokenizer_vocab_size": 152225,
+  "torch": "2.6.0+cu124",
+  "transformers": "4.57.1",
+  "gpu": "RTX 4090",
+  "gpu_total_mib": 24564,
+  "source_note": "根据运行脚本、前缀日志及对话中的环境检查整理；非模型原生 generation_config.json"
+}

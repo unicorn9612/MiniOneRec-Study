@@ -1,0 +1,3 @@
+SHA256 的 data\Amazon\index\Industrial_and_Scientific.index.json 哈希:
+53f1aefbe8b8aa774326c122606c6525300c5a325e7b78817739d465aeb335f8
+CertUtil: -hashfile 命令成功完成。

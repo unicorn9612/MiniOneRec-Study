@@ -1,0 +1,5 @@
+method,evaluation_items,training_items,coverage_rate,valid_sid_ratio,unique_raw_sid,raw_collision_rate,raw_collision_groups,raw_duplicate_excess,raw_affected_items,raw_affected_rate,raw_max_group_size,reassigned_collision_rate,unique_final_sid,final_collision_rate,final_collision_groups,final_affected_items,mean_final_sid_length,items_with_extra_tokens,raw_reconstruction_mse,final_reconstruction_mse
+Prebuilt_SID,3686,,1.0,,,,,,,,,,3670,0.004340748779164406,15,31,3.0,0,,
+FAISS_RQ,3686,3686.0,1.0,1.0,2919.0,0.20808464460119372,455.0,767.0,1222.0,0.3315246880086815,22.0,,2919,0.20808464460119372,455,1222,3.0,0,0.23422031306791544,0.23422031306791544
+Constrained_RQ,3686,3686.0,1.0,1.0,3314.0,0.10092240911557243,253.0,372.0,625.0,0.1695604991861096,10.0,,3686,0.0,0,0,3.1695604991861095,625,0.22734292333003936,0.22734292333003936
+RQ_VAE,3686,2048.0,1.0,1.0,3188.0,0.13510580575149214,310.0,498.0,808.0,0.21920781334780248,20.0,0.007325013564839935,3686,0.0,0,0,3.01465002712968,54,0.26060348749160767,0.2900436520576477

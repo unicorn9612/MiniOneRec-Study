@@ -1,0 +1,16 @@
+{
+  "evaluation_items": 3686,
+  "sinkhorn_relative_collision_reduction": 0.9457831325301205,
+  "sinkhorn_relative_mse_increase": 0.11296918874498219,
+  "sinkhorn_best_observed_collision": 0.006782419967444384,
+  "sinkhorn_final_collision": 0.007325013564839935,
+  "raw_unseen_seen_mse_ratio": 3.628305430751632,
+  "rqvae_suffix_items": 54,
+  "constrained_suffix_items": 625,
+  "baseline_capacity_known": false,
+  "baseline_raw_collision_known": false,
+  "baseline_reconstruction_available": false,
+  "strict_training_budget_control": false,
+  "downstream_recommendation_evaluated": false,
+  "validation_passed": true
+}

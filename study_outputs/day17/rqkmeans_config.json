@@ -1,0 +1,21 @@
+{
+  "dataset": "Industrial_and_Scientific",
+  "method": "FAISS ResidualQuantizer",
+  "num_items": 3686,
+  "embedding_dim": 2560,
+  "num_levels": 3,
+  "codebook_size": 256,
+  "nbits": 8,
+  "max_beam_size": 1,
+  "uniform_mapping": false,
+  "random_seed": "FAISS internal default",
+  "omp_threads": 4,
+  "device": "CPU",
+  "faiss_version": "1.14.3",
+  "numpy_version": "2.4.6",
+  "embedding_path": "data\\Amazon\\index\\Industrial_and_Scientific.emb-qwen-td.npy",
+  "embedding_sha256": "91a1c875e4b009f3a07b5febf00c2ef62a3813a55cfe873b825e18e32df1dd0b",
+  "training_dtype": "float32",
+  "reencoding_consistent": true,
+  "reconstruction_consistent": true
+}

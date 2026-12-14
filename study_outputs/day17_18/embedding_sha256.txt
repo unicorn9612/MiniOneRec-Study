@@ -1,0 +1,3 @@
+SHA256 的 data\Amazon\index\Industrial_and_Scientific.emb-qwen-td.npy 哈希:
+91a1c875e4b009f3a07b5febf00c2ef62a3813a55cfe873b825e18e32df1dd0b
+CertUtil: -hashfile 命令成功完成。

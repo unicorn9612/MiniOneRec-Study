@@ -1,0 +1,40 @@
+{
+  "experiment": "CPU smoke test",
+  "checkpoint": "D:\\Projects\\MiniOneRec\\study_outputs\\day19\\scratch\\cpu_smoke_checkpoints\\Dec-14-2026_16-10-51\\best_collision_model.pth",
+  "total_items": 512,
+  "total_parameters": 16112032,
+  "epoch": 0,
+  "optimizer_steps": [
+    1
+  ],
+  "learning_rates": [
+    0.001
+  ],
+  "codebook_shape": [
+    3,
+    256,
+    32
+  ],
+  "distinct_codebook_vectors": [
+    256,
+    256,
+    250
+  ],
+  "unique_sid": 3,
+  "collision_rate": 0.994140625,
+  "maximum_group_size": 483,
+  "level_code_usage": [
+    2,
+    1,
+    2
+  ],
+  "post_update_reconstruction_mse": 3.2300620079040527,
+  "post_update_quantization_loss": 7.671708583831787,
+  "mean_latent_feature_std": 0.1950475573539734,
+  "checkpoint_hashes": {
+    "best_collision_model.pth": "13e9afbf1d0ef3c5a1d5f1e4f62e60383c1d56b8eaf600fa224862890b2cd039",
+    "best_loss_model.pth": "13e9afbf1d0ef3c5a1d5f1e4f62e60383c1d56b8eaf600fa224862890b2cd039",
+    "epoch_0_collision_0.9941_model.pth": "13e9afbf1d0ef3c5a1d5f1e4f62e60383c1d56b8eaf600fa224862890b2cd039"
+  },
+  "validation_passed": true
+}

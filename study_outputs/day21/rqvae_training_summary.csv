@@ -1,0 +1,4 @@
+experiment,training_items,epochs,optimizer_steps,evaluation_interval,evaluation_records,best_epoch_total_loss,best_collision_rate,best_collision_epoch,best_unique_sid,final_collision_rate,final_mean_reconstruction_loss,log_validation_passed
+Pilot,2048,5,20,1,5,13.92219877243042,0.99560546875,3,9,0.9990234375,2.609775,True
+Exp_A,2048,100,400,5,20,2.7086368799209595,0.876953125,100,252,0.876953125,0.67155,True
+Exp_A2,2048,1000,4000,20,50,1.0042251944541931,0.09326171875,940,1857,0.09912109375,0.1145,True
